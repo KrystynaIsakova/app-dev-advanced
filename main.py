@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Depends
-from security import verify_api_key
+from security import verify_api_key, check_rate_limit
 from schemas import AnswerRequest, AnswerResponse, StructuredRequest, StructuredResponse,AnswerRequestV2
 from service import answer_question
 
@@ -39,9 +39,12 @@ def answer_structured(body: StructuredRequest):
     return result
 
 @app.post("/v2/answer", 
-          response_model=AnswerResponse,
-          dependencies=[Depends(verify_api_key)])
-def answer_v2(body: AnswerRequestV2):
+          response_model=AnswerResponse)
+def answer_v2(body: AnswerRequestV2,
+              api_key: str = Depends(verify_api_key)):
+    client_id = api_key
+
+    check_rate_limit(client_id)
     return answer_question(
         question=body.question,
         context=body.context
