@@ -1,10 +1,16 @@
 import os
 import requests
 from dotenv import load_dotenv
+import logging
+
+logging.basicConfig(level=logging.INFO)
+
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
 def generate_answer(question, context=None, instructions='Give substantial answer.'):
+    logger.info("Sending request to OpenRouter API...")
     response = requests.post(
         "https://openrouter.ai/api/v1/chat/completions",
         headers={
@@ -25,16 +31,19 @@ def generate_answer(question, context=None, instructions='Give substantial answe
         },
         timeout=30
     )
+    logger.info("Received response from OpenRouter API.")
     response.raise_for_status()
     return response.json()['choices'][0]['message']['content']
 
 def answer_question(question, context, instuctions='Give substantial answer.'):
     if not context or not context.strip():
+        logger.warning("Context is missing or empty. Cannot generate answer.")
         return {
             "answer": None,
             'status': 'needs_context',
             'references': []
         }
+
     answer = generate_answer(
         question=question,
         context=context,

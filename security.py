@@ -6,7 +6,7 @@ from fastapi import Security, HTTPException
 from fastapi.security import APIKeyHeader
 import time
 
-MAX_REQUESTS = 3
+MAX_REQUESTS = 1
 WINDOW_SECONDS = 60
 
 request_counts = {}
