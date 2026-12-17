@@ -13,6 +13,7 @@ If no context is given, the service returns `status: "needs_context"` instead of
 | `schemas.py` | Pydantic request and response models |
 | `security.py` | API key check used by the `/v2` route |
 | `client.py` | Interactive command-line client for `/v2/answer` |
+| `frontend.py` | Streamlit web page for asking questions through the API |
 | `OR.py` | Prints your OpenRouter key limits and the list of available models |
 | `test_versions.py` | Sends one request to `/v1/answer` and one to `/v2/answer` to compare them |
 | `requirements.txt` | Python dependencies |
@@ -120,6 +121,30 @@ python client.py
 ```
 
 It asks for a question and a context, then calls `/v2/answer` using `SERVICE_API_KEY` from `.env`. Note that `.env.example` defines `SERVICE_API_KEYS` (plural), so add a `SERVICE_API_KEY` line with one of those keys for the client to work.
+
+## Web frontend
+
+`frontend.py` is a [Streamlit](https://streamlit.io/) page that lets you type a question and optional context in the browser and see the answer.
+
+1. Start the API server (see [Running the server](#running-the-server)).
+2. In a second terminal, start the frontend:
+
+   ```bash
+   streamlit run frontend.py
+   ```
+
+3. Open the URL Streamlit prints (by default `http://localhost:8501`).
+
+The page has these controls:
+
+- **Enter your question**: the question to answer.
+- **Enter your context (optional)**: the text the answer is based on. Without it, the page asks you to add context.
+- **Select answer type**:
+  - *Substantial answer* calls `/v2/answer` and shows a full answer.
+  - *Concise answer* calls `/v1/answer-structured` and shows the answer in the structured format.
+- **Generate answer** sends the request and shows the result.
+
+The frontend sends the first key from `SERVICE_API_KEYS` in the `X-API-Key` header, so `.env` must define that variable. The API address is fixed to `http://localhost:8000`. If the API returns an error, the page shows the HTTP status code.
 
 ## Checking OpenRouter limits
 

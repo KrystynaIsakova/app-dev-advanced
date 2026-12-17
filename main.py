@@ -40,11 +40,9 @@ def answer_structured(body: StructuredRequest):
 
 @app.post("/v2/answer", 
           response_model=AnswerResponse)
-def answer_v2(body: AnswerRequestV2,
-              api_key: str = Depends(verify_api_key)):
-    client_id = api_key
+def answer_v2(body: AnswerRequestV2):
 
-    check_rate_limit(client_id)
+
     return answer_question(
         question=body.question,
         context=body.context
