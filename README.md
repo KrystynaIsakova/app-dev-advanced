@@ -4,6 +4,10 @@ A small FastAPI service that answers questions from a user-supplied context. Ans
 
 If no context is given, the service returns `status: "needs_context"` instead of calling the model.
 
+![How a request flows through the Concept API](docs/architecture.svg)
+
+A client (the Streamlit page, the command-line client, or any HTTP client) sends a question to the FastAPI app. The `/v1` routes go straight to `service.py`. The `/v2/answer` route first checks the `X-API-Key` header in `security.py`. `service.py` then calls OpenRouter, or returns `needs_context` when no context was given.
+
 ## Project structure
 
 | File | Purpose |
